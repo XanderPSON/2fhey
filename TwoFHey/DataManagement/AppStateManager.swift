@@ -125,6 +125,12 @@ class AppStateManager {
         set { set(newValue, "emailCodesEnabled") }
     }
 
+    // Fork: keep Apple Mail running hidden for Apple's own email code AutoFill; off by default.
+    var keepMailOpen: Bool {
+        get { bool("keepMailOpen") }
+        set { set(newValue, "keepMailOpen") }
+    }
+
     var markAsReadEnabled: Bool {
         get { bool("markAsReadEnabled") }
         set { set(newValue, "markAsReadEnabled") }

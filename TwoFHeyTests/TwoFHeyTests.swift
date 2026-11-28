@@ -284,6 +284,13 @@ class ForkAppleAutoFillTests: XCTestCase {
         XCTAssertFalse(PasteGuard.fieldHasCode(nil, code: "656600"))
         XCTAssertFalse(PasteGuard.fieldHasCode("anything", code: ""))
     }
+
+    func testWaitsForAppleOnlyWhenAppleHasTheCode() {
+        XCTAssertTrue(PasteGuard.waitsForApple(isEmail: false, iMessage: true, mailRunning: false))
+        XCTAssertFalse(PasteGuard.waitsForApple(isEmail: false, iMessage: false, mailRunning: true)) // Google Messages
+        XCTAssertTrue(PasteGuard.waitsForApple(isEmail: true, iMessage: true, mailRunning: true))
+        XCTAssertFalse(PasteGuard.waitsForApple(isEmail: true, iMessage: true, mailRunning: false))
+    }
 }
 
 // Fork: finding the code's conversation row in Messages.app
