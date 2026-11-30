@@ -69,9 +69,6 @@ enum PasteGuard {
     /// Fork: Apple's code AutoFill popup is a window of this XPC helper (window owner "AutoFill"), in Chrome too.
     static func isAppleAutoFill(ownerPath: String) -> Bool { ownerPath.contains("/com.apple.SafariPlatformSupport.Helper") }
 
-    /// Fork: Apple offers codes from Messages, and from Mail only while Mail is running.
-    static func waitsForApple(isEmail: Bool, iMessage: Bool, mailRunning: Bool) -> Bool { isEmail ? mailRunning : iMessage }
-
     /// Fork: the code is in the field, spaced or dashed or not.
     // shortcut: one field only; a code split across one-digit boxes isn't seen, so that text stays unread.
     static func fieldHasCode(_ value: String?, code: String) -> Bool {

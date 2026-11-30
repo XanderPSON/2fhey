@@ -73,7 +73,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
 
         startMessageSource()
         startEmailSource() // Fork
-        MailKeeper.update(enabled: AppStateManager.shared.keepMailOpen) // Fork
         setupClipboardRestoreOnPaste()
         setupNotifications()
 
@@ -145,10 +144,9 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
     private func source(for guid: String) -> MessageSource? { isEmail(guid) ? emailSource : messageSource }
 
     private func showOverlayForMessage(_ message: MessageWithParsedOTP, checkedApple: Bool = false) {
-        if !checkedApple { // Fork: Apple's own AutoFill goes first; however the code gets typed, mark it done
+        if !checkedApple { // Fork: Apple's own AutoFill goes first for texts; however the code gets typed, mark it done
             watchFieldForCode(message)
-            if PasteGuard.waitsForApple(isEmail: isEmail(message.0.guid), iMessage: AppStateManager.shared.messagingPlatform == .iMessage,
-                                        mailRunning: MailKeeper.isRunning) {
+            if !isEmail(message.0.guid) && AppStateManager.shared.messagingPlatform == .iMessage {
                 lastNotificationMessage = message.0
                 return deferToApple(message, tries: 10)
             }
@@ -393,8 +391,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
                                     toolTip: "Offer verification codes from your text messages"))
         settings.addItem(toggleItem("Email Codes", action: #selector(onPressEmailCodes), on: state.emailCodesEnabled,
                                     toolTip: "Also offer verification codes from Gmail (needs the local email-code-fill helper)"))
-        settings.addItem(toggleItem("Keep Mail Open for Apple's Codes", action: #selector(onPressKeepMailOpen), on: state.keepMailOpen,
-                                    toolTip: "Keep Apple Mail running hidden so Apple's AutoFill can offer emailed codes; 2FHey then lets Apple go first"))
         settings.addItem(toggleItem("Keyboard Shortcuts", action: #selector(onPressKeyboardShortcuts),
                                     on: state.globalShortcutEnabled,
                                     toolTip: "Disable keyboard shortcuts if 2FHey uses the same keyboard shortcuts as another app"))
@@ -552,13 +548,6 @@ class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDele
     @objc func onPressEmailCodes() {
         AppStateManager.shared.emailCodesEnabled.toggle()
         startEmailSource()
-        refreshMenu()
-    }
-
-    @objc func onPressKeepMailOpen() {
-        AppStateManager.shared.keepMailOpen.toggle()
-        MailKeeper.update(enabled: AppStateManager.shared.keepMailOpen)
-        if !AppStateManager.shared.keepMailOpen { MailKeeper.quit() }
         refreshMenu()
     }
 
